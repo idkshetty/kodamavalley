@@ -4,6 +4,7 @@ import {
   createInnerChamberPBRTextures,
   loadPhotoPBRSet,
 } from './textureGenerators';
+import { assetUrl } from '../utils/assetUrl';
 
 /**
  * Evaluates base radius of a plump ~2.0:1 ovoid-fusiform green cardamom pod
@@ -370,7 +371,7 @@ export function createSharedPodAssets(maxAnisotropy = 8): SharedPodAssets {
   // Load sculpted standalone cardamom pod GLB asset (silent fallback to identical procedural geometry)
   const podLoader = new GLTFLoader();
   podLoader.load(
-    '/models/kodama-cardamom-pod.glb',
+    assetUrl('models/kodama-cardamom-pod.glb'),
     (gltf) => {
       if (disposed) {
         gltf.scene.traverse((obj) => {

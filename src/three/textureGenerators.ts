@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader.js';
+import { assetUrl } from '../utils/assetUrl';
 
 export interface PBRTextureSet {
   albedo: THREE.Texture;
@@ -174,13 +175,22 @@ export function loadPhotoPBRSet(
     return tex;
   };
 
-  const albedo = configure(loader.load(`/images/textures/${baseName}-albedo.jpg`), true);
-  const normalMap = configure(loader.load(`/images/textures/${baseName}-normal.png`), false);
+  const albedo = configure(
+    loader.load(assetUrl(`images/textures/${baseName}-albedo.jpg`)),
+    true
+  );
+  const normalMap = configure(
+    loader.load(assetUrl(`images/textures/${baseName}-normal.png`)),
+    false
+  );
   const roughnessMap = hasRoughness
-    ? configure(loader.load(`/images/textures/${baseName}-roughness.png`), false)
+    ? configure(
+        loader.load(assetUrl(`images/textures/${baseName}-roughness.png`)),
+        false
+      )
     : undefined;
   const aoMap = hasAO
-    ? configure(loader.load(`/images/textures/${baseName}-ao.png`), false)
+    ? configure(loader.load(assetUrl(`images/textures/${baseName}-ao.png`)), false)
     : undefined;
   if (aoMap) {
     aoMap.channel = 0;

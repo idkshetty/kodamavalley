@@ -1,16 +1,17 @@
 import React from 'react';
 import { RollText } from './RollText';
+import { assetUrl } from '../utils/assetUrl';
 
 interface ChawanFooterProps {
   onOpenStore: () => void;
 }
 
 const GALLERY = [
-  { src: '/images/kodama-packaging.jpg', alt: 'Hand-wrapped Kodama Valley paper parcels' },
-  { src: '/images/kodama-cardamom-bowl.jpg', alt: 'Sorted bold green cardamom in scalloped bowl' },
-  { src: '/images/kodama-parcel-closeup.jpg', alt: 'Jute-tied parcel with green handprint seal' },
-  { src: '/images/kodama-cardamom-real.jpg', alt: 'Estate green elaichi sorted by hand' },
-  { src: '/images/valley-mist.jpg', alt: 'Western Ghats cardamom farm under dawn mist' },
+  { src: assetUrl('images/kodama-packaging.jpg'), alt: 'Hand-wrapped Kodama Valley paper parcels' },
+  { src: assetUrl('images/kodama-cardamom-bowl.jpg'), alt: 'Sorted bold green cardamom in scalloped bowl' },
+  { src: assetUrl('images/kodama-parcel-closeup.jpg'), alt: 'Jute-tied parcel with green handprint seal' },
+  { src: assetUrl('images/kodama-cardamom-real.jpg'), alt: 'Estate green elaichi sorted by hand' },
+  { src: assetUrl('images/valley-mist.jpg'), alt: 'Western Ghats cardamom farm under dawn mist' },
 ];
 
 export const ChawanFooter: React.FC<ChawanFooterProps> = ({ onOpenStore }) => {

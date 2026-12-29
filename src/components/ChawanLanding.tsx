@@ -5,6 +5,7 @@ import { ChawanOrder } from './ChawanOrder';
 import { ChawanFooter } from './ChawanFooter';
 import { KodamaStage3D } from './KodamaStage3D';
 import { RollText } from './RollText';
+import { assetUrl } from '../utils/assetUrl';
 
 interface ChawanLandingProps {
   selectedEditionId: EditionId;
@@ -60,7 +61,7 @@ export const ChawanLanding: React.FC<ChawanLandingProps> = ({
       >
         {/* Subtle muted atmospheric backdrop photo behind 3D parcel */}
         <img
-          src="/images/valley-mist.jpg"
+          src={assetUrl('images/valley-mist.jpg')}
           alt=""
           aria-hidden="true"
           style={{
@@ -469,7 +470,7 @@ export const ChawanLanding: React.FC<ChawanLandingProps> = ({
         }}
       >
         <img
-          src="/images/valley-mist.jpg"
+          src={assetUrl('images/valley-mist.jpg')}
           alt="Mist-shrouded Western Ghats cardamom canopy"
           style={{
             position: 'absolute',

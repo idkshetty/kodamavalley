@@ -12,6 +12,7 @@ import {
   createStudioHDRIEnvironment,
   loadStudioHDRIEnvironment,
 } from '../three/textureGenerators';
+import { assetUrl } from '../utils/assetUrl';
 
 function smoothstep(edge0: number, edge1: number, x: number): number {
   const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
@@ -58,7 +59,7 @@ export const KodamaStage3D: React.FC = () => {
 
     const cancelHDRI = loadStudioHDRIEnvironment(
       renderer,
-      '/images/textures/studio.hdr',
+      assetUrl('images/textures/studio.hdr'),
       (realTarget) => {
         if (currentEnvTarget) {
           currentEnvTarget.texture.dispose();

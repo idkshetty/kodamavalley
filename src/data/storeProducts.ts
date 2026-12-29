@@ -1,3 +1,5 @@
+import { assetUrl } from '../utils/assetUrl';
+
 export type EditionId = 'bold' | 'parcel' | 'seeds';
 
 export interface EditionWeight {
@@ -42,7 +44,7 @@ export const STORE_PRODUCTS: StoreEdition[] = [
     tastingNote: 'Fresh canopy aroma, crisp citrus peel, lingering warmth.',
     description:
       'Our signature Kodama Valley harvest parcel: plump unbleached green cardamom folded into breathable white paper, tied with raw jute twine, and hand-stamped on the farm with our green seal.',
-    image: '/images/kodama-packaging.jpg',
+    image: assetUrl('images/kodama-packaging.jpg'),
     weights: [
       { label: '100g Parcel', grams: 100, price: 420 },
       { label: '250g Parcel', grams: 250, price: 960 },
@@ -61,7 +63,7 @@ export const STORE_PRODUCTS: StoreEdition[] = [
     tastingNote: 'Bright eucalyptus lift, sweet green citrus, honeyed resin.',
     description:
       'Individually sorted directly from our slow-cured harvest bowls. Intact 8mm+ emerald husks holding 18 to 22 dark, oil-rich black seeds inside every pod.',
-    image: '/images/kodama-cardamom-bowl.jpg',
+    image: assetUrl('images/kodama-cardamom-bowl.jpg'),
     weights: [
       { label: '100g Pack', grams: 100, price: 380 },
       { label: '250g Pack', grams: 250, price: 890 },
@@ -80,7 +82,7 @@ export const STORE_PRODUCTS: StoreEdition[] = [
     tastingNote: 'Concentrated menthol, wildflower honey, clove warmth.',
     description:
       'Hulled cold from mature farm pods with zero papery chaff. Pure dark aromatic seeds ready for coarse mortar pounding in sweets, filter coffee, and baking.',
-    image: '/images/cardamom-seeds-macro.jpg',
+    image: assetUrl('images/cardamom-seeds-macro.jpg'),
     weights: [
       { label: '60g Pack', grams: 60, price: 490 },
       { label: '150g Pack', grams: 150, price: 1140 },
@@ -99,7 +101,7 @@ export const STORE_PRODUCTS: StoreEdition[] = [
     tastingNote: 'Crisp pine needle, lemon verbena, clean spiced finish.',
     description:
       'Everyday single-estate green cardamom ideal for morning masala chai, simmering broths, and spiced rice. Thin, fragrant husks crack cleanly between stone and pestle.',
-    image: '/images/kodama-cardamom-real.jpg',
+    image: assetUrl('images/kodama-cardamom-real.jpg'),
     weights: [
       { label: '100g Pack', grams: 100, price: 320 },
       { label: '250g Pack', grams: 250, price: 740 },
@@ -118,7 +120,7 @@ export const STORE_PRODUCTS: StoreEdition[] = [
     tastingNote: 'Three sealed paper parcels wrapped together in raw jute.',
     description:
       'Three separate 100g paper parcels hand-folded, tied in raw jute twine, and stamped with the Kodama Valley green handprint seal for sharing or gifting.',
-    image: '/images/kodama-parcel-closeup.jpg',
+    image: assetUrl('images/kodama-parcel-closeup.jpg'),
     weights: [
       { label: '3 × 100g Set', grams: 300, price: 1150 },
       { label: '3 × 250g Set', grams: 750, price: 2590 },
@@ -136,7 +138,7 @@ export const STORE_PRODUCTS: StoreEdition[] = [
     tastingNote: 'Deep camphor, toasted cedar, lingering candied citrus.',
     description:
       'Harvested in the opening dry week of the season when essential oil peaks beneath deep evergreen canopy. Packed immediately in sealed paper wraps.',
-    image: '/images/hero-cardamom.jpg',
+    image: assetUrl('images/hero-cardamom.jpg'),
     weights: [
       { label: '100g Reserve', grams: 100, price: 540 },
       { label: '250g Reserve', grams: 250, price: 1240 },

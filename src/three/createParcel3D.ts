@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { SharedPodAssets } from './createCardamomPod3D';
+import { assetUrl } from '../utils/assetUrl';
 
 function smoothstep(edge0: number, edge1: number, x: number): number {
   const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
@@ -102,7 +103,7 @@ export function createKodamaParcel3D(
 
   const loader = new GLTFLoader();
   loader.load(
-    '/models/Cardamom.glb',
+    assetUrl('models/Cardamom.glb'),
     (gltf) => {
       if (disposed) {
         gltf.scene.traverse((obj) => {
