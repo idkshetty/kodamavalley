@@ -19,9 +19,27 @@ function smoothstep(edge0: number, edge1: number, x: number): number {
   return t * t * (3 - 2 * t);
 }
 
-export const KodamaStage3D: React.FC = () => {
+interface KodamaStage3DProps {
+  onLoadProgress?: (percent: number) => void;
+  onSceneReady?: () => void;
+}
+
+export const KodamaStage3D: React.FC<KodamaStage3DProps> = ({
+  onLoadProgress,
+  onSceneReady,
+}) => {
   const mountRef = useRef<HTMLDivElement>(null);
   const [webglFailed, setWebglFailed] = useState(false);
+  const onLoadProgressRef = useRef(onLoadProgress);
+  const onSceneReadyRef = useRef(onSceneReady);
+
+  useEffect(() => {
+    onLoadProgressRef.current = onLoadProgress;
+  }, [onLoadProgress]);
+
+  useEffect(() => {
+    onSceneReadyRef.current = onSceneReady;
+  }, [onSceneReady]);
 
   useEffect(() => {
     const container = mountRef.current;
@@ -36,6 +54,8 @@ export const KodamaStage3D: React.FC = () => {
       });
     } catch {
       setWebglFailed(true);
+      onLoadProgressRef.current?.(100);
+      onSceneReadyRef.current?.();
       return;
     }
 
@@ -57,6 +77,15 @@ export const KodamaStage3D: React.FC = () => {
     scene.environmentIntensity = 0.58;
     scene.environmentRotation.y = 0.55;
 
+    let glbFrac = 0;
+    let hdriLoaded = false;
+    let readyFired = false;
+    let readyRaf1 = 0;
+    let readyRaf2 = 0;
+    const emitProgress = () => {
+      onLoadProgressRef.current?.(Math.round(glbFrac * 84 + (hdriLoaded ? 6 : 0)));
+    };
+
     const cancelHDRI = loadStudioHDRIEnvironment(
       renderer,
       assetUrl('images/textures/studio.hdr'),
@@ -67,6 +96,8 @@ export const KodamaStage3D: React.FC = () => {
         }
         currentEnvTarget = realTarget;
         scene.environment = realTarget.texture;
+        hdriLoaded = true;
+        if (!readyFired) emitProgress();
       }
     );
 
@@ -118,9 +149,34 @@ export const KodamaStage3D: React.FC = () => {
     scene.add(heroPod.group);
 
     // 3. Studio Cardamom.glb Parcel (137 pods + native 10.6s unwrap animation)
-    const parcel = createKodamaParcel3D(podAssets, maxAnisotropy, (crownMesh) => {
-      heroPod.adoptGLBPod(crownMesh);
-    });
+    const parcel = createKodamaParcel3D(
+      podAssets,
+      maxAnisotropy,
+      (crownMesh) => {
+        heroPod.adoptGLBPod(crownMesh);
+      },
+      (frac, done) => {
+        glbFrac = frac;
+        if (!done) {
+          if (!readyFired) emitProgress();
+          return;
+        }
+        if (readyFired) return;
+        readyFired = true;
+        onLoadProgressRef.current?.(94);
+        try {
+          renderer.compile(scene, camera);
+        } catch {
+          // Proceed even if pre-compile throws in constrained WebGL drivers
+        }
+        readyRaf1 = requestAnimationFrame(() => {
+          readyRaf2 = requestAnimationFrame(() => {
+            onLoadProgressRef.current?.(100);
+            onSceneReadyRef.current?.();
+          });
+        });
+      }
+    );
     scene.add(parcel.group);
 
     // Scratch math objects for zero-GC seamless quaternion handoff
@@ -328,6 +384,8 @@ export const KodamaStage3D: React.FC = () => {
 
     return () => {
       cancelAnimationFrame(rafId);
+      cancelAnimationFrame(readyRaf1);
+      cancelAnimationFrame(readyRaf2);
       cancelHDRI();
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('pointermove', onPointerMove);

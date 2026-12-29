@@ -11,6 +11,8 @@ interface ChawanLandingProps {
   selectedEditionId: EditionId;
   onSelectEdition: (id: EditionId) => void;
   onOpenStore: () => void;
+  onLoadProgress?: (percent: number) => void;
+  onSceneReady?: () => void;
 }
 
 const STATEMENT_WORDS =
@@ -22,6 +24,8 @@ export const ChawanLanding: React.FC<ChawanLandingProps> = ({
   selectedEditionId,
   onSelectEdition,
   onOpenStore,
+  onLoadProgress,
+  onSceneReady,
 }) => {
   const statementRef = useRef<HTMLDivElement>(null);
   const [litRatio, setLitRatio] = useState(0);
@@ -43,7 +47,7 @@ export const ChawanLanding: React.FC<ChawanLandingProps> = ({
   return (
     <div style={{ position: 'relative', backgroundColor: 'var(--bg-dark)' }}>
       {/* Fixed 3D Scroll Stage (Parcel -> Burst -> Hero Floating Pod -> Split Open + Seeds) */}
-      <KodamaStage3D />
+      <KodamaStage3D onLoadProgress={onLoadProgress} onSceneReady={onSceneReady} />
 
       {/* 00 · FILM HERO (#hero) */}
       <section

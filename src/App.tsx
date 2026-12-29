@@ -6,12 +6,16 @@ import { ChawanNav, PageView } from './components/ChawanNav';
 import { ChawanLanding } from './components/ChawanLanding';
 import { StorePage } from './components/StorePage';
 import { OrderSlip } from './components/OrderSlip';
+import { KodamaLoader } from './components/KodamaLoader';
 
 export const App: React.FC = () => {
   const [view, setView] = useState<PageView>(() =>
     window.location.hash === '#store' ? 'store' : 'landing'
   );
   const [selectedEditionId, setSelectedEditionId] = useState<EditionId>('parcel');
+  const [loadProgress, setLoadProgress] = useState(0);
+  const [sceneReady, setSceneReady] = useState(false);
+  const [showLoader, setShowLoader] = useState(() => window.location.hash !== '#store');
   const landingScrollRef = useRef(0);
 
   useEffect(() => {
@@ -70,12 +74,20 @@ export const App: React.FC = () => {
               selectedEditionId={selectedEditionId}
               onSelectEdition={setSelectedEditionId}
               onOpenStore={() => handleNavigate('store')}
+              onLoadProgress={setLoadProgress}
+              onSceneReady={() => setSceneReady(true)}
             />
           ) : (
             <StorePage />
           )}
         </main>
         <OrderSlip />
+        <KodamaLoader
+          visible={showLoader && view === 'landing'}
+          progress={loadProgress}
+          ready={sceneReady}
+          onComplete={() => setShowLoader(false)}
+        />
       </CartProvider>
     </MotionConfig>
   );

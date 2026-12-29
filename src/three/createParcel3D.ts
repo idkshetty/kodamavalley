@@ -62,7 +62,8 @@ export const HERO_POD_HANDOFF_BURST = 0.42;
 export function createKodamaParcel3D(
   _podAssets: SharedPodAssets,
   maxAnisotropy = 8,
-  onHeroPodReady?: (mesh: THREE.Mesh) => void
+  onHeroPodReady?: (mesh: THREE.Mesh) => void,
+  onLoadProgress?: (fraction: number, done: boolean) => void
 ): KodamaParcel3D {
   const group = new THREE.Group();
   const modelHolder = new THREE.Group();
@@ -270,10 +271,15 @@ export function createKodamaParcel3D(
           }
         }
       }
+      onLoadProgress?.(1, true);
     },
-    undefined,
+    (xhr) => {
+      const total = xhr.total > 0 ? xhr.total : 15982052;
+      onLoadProgress?.(Math.min(1, xhr.loaded / total), false);
+    },
     () => {
-      // Silent fallback if GLB fails to load
+      // Never stall the loader if GLB fails to load
+      onLoadProgress?.(1, true);
     }
   );
 
