@@ -1,0 +1,41 @@
+:root {
+  /* Exact chawanset.com Architectural Palette */
+  --bg-dark: #2f342c;
+  --bg-dark-rgb: 47, 52, 44;
+  --bg-light: #b4b8a9;
+  --bg-light-rgb: 180, 184, 169;
+  --kinari: #dcd6ca;
+  --kinari-rgb: 220, 214, 202;
+  --ame: #7a3e1c;
+  --ame-rgb: 122, 62, 28;
+  --sumi: #1e1d1b;
+  --order: #22251f;
+  --order-rgb: 34, 37, 31;
+  --ink: #151712;
+  --ink-rgb: 21, 23, 18;
+  --white: #ffffff;
+  --white-rgb: 255, 255, 255;
+  --accent-matcha: #b5c77a;
+  --accent-matcha-rgb: 181, 199, 122;
+  --accent-stone: #b1b09e;
+  --accent-stone-rgb: 177, 176, 158;
+
+  /* Hairlines */
+  --rule-dark: rgba(255, 255, 255, 0.16);
+  --rule-dark-strong: rgba(255, 255, 255, 0.3);
+  --rule-light: rgba(21, 23, 18, 0.16);
+  --rule-light-strong: rgba(21, 23, 18, 0.32);
+
+  /* Typography */
+  --font-sans: 'Inter', 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'Azeret Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-serif: 'Kaisei Tokumin', Georgia, serif;
+
+  /* Grid & Geometry */
+  --grid-margin: clamp(1rem, 3.6vw, 3.25rem);
+  --grid-gutter: clamp(0.75rem, 1.4vw, 1.25rem);
+  --radius-button: 10px;
+  --size-button: 2.5rem;
+  --ease-chawan: cubic-bezier(0.33, 1, 0.68, 1);
+  --ease-roll: cubic-bezier(0.65, 0, 0.35, 1);
+}

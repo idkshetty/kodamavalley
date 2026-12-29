@@ -1,0 +1,223 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background-color: var(--bg-dark);
+  color: var(--white);
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.5;
+  background-color: var(--bg-dark);
+  color: var(--white);
+  overflow-x: clip;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+:focus-visible {
+  outline: 1px solid var(--accent-matcha);
+  outline-offset: 3px;
+}
+
+/* ChawanSet Grid Wrapper */
+.cw-wrap {
+  width: 100%;
+  padding-inline: var(--grid-margin);
+}
+
+/* Exact ChawanSet Typography Classes */
+.cw-mono {
+  font-family: var(--font-mono);
+  font-weight: 400;
+  font-size: 0.6875rem;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  line-height: 1.25;
+}
+
+.cw-serif {
+  font-family: var(--font-serif);
+  font-weight: 400;
+}
+
+.cw-heading {
+  font-family: var(--font-sans);
+  font-weight: 800;
+  font-size: clamp(2.15rem, 4.5vw, 4.35rem);
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  line-height: 0.96;
+  margin: 0;
+}
+
+.cw-statement {
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: clamp(1.5rem, 3vw, 2.75rem);
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+  margin: 0;
+}
+
+/* Exact ChawanSet Kinetic Character Roll Hover */
+.roll {
+  display: inline-block;
+  position: relative;
+  line-height: 1.1;
+}
+
+.roll__said {
+  clip-path: inset(50%);
+  white-space: nowrap;
+  width: 1px;
+  height: 1px;
+  position: absolute;
+  overflow: hidden;
+}
+
+.roll__chars {
+  clip-path: inset(-0.18em);
+  white-space: nowrap;
+  display: inline-block;
+}
+
+.roll__char {
+  display: inline-block;
+  position: relative;
+  transition: transform 0.4s var(--ease-roll);
+  transition-delay: calc(var(--i) * 11ms);
+}
+
+.roll__char::before,
+.roll__char::after {
+  content: attr(data-char);
+}
+
+.roll__char::after {
+  position: absolute;
+  top: calc(100% + 0.35em);
+  left: 0;
+}
+
+@media (hover: hover) {
+  a:hover .roll .roll__char,
+  button:not(:disabled):hover .roll .roll__char,
+  .roll-host:hover .roll .roll__char {
+    transform: translateY(calc(-100% - 0.35em));
+  }
+}
+
+/* Exact ChawanSet Buttons (10px radius, zero gradients) */
+.cw-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  height: 3.5rem;
+  padding: 0 1.45rem 0 1.5rem;
+  border-radius: var(--radius-button);
+  background-color: var(--white);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+  font-weight: 500;
+  letter-spacing: -0.008em;
+  transition: background-color 0.25s var(--ease-chawan), color 0.25s var(--ease-chawan);
+}
+
+.cw-btn:hover {
+  background-color: var(--accent-stone);
+}
+
+.cw-btn-dark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  height: 3.5rem;
+  padding: 0 1.45rem 0 1.5rem;
+  border-radius: var(--radius-button);
+  background-color: var(--ink);
+  color: var(--white);
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+  font-weight: 500;
+  letter-spacing: -0.008em;
+  transition: background-color 0.25s var(--ease-chawan);
+}
+
+.cw-btn-dark:hover {
+  background-color: var(--bg-dark);
+}
+
+.cw-btn-outline-light {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  height: 3.5rem;
+  padding: 0 1.5rem;
+  border-radius: var(--radius-button);
+  border: 1px solid var(--rule-dark-strong);
+  color: var(--white);
+  font-family: var(--font-sans);
+  font-size: 0.92rem;
+  font-weight: 500;
+  transition: background-color 0.25s var(--ease-chawan), color 0.25s var(--ease-chawan);
+}
+
+.cw-btn-outline-light:hover {
+  background-color: var(--white);
+  color: var(--ink);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .roll__char {
+    transition: none;
+  }
+}
