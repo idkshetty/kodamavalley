@@ -8,14 +8,15 @@ interface KodamaLoaderProps {
   onComplete: () => void;
 }
 
-const POD_OUTER_PATH =
-  'M80 14 C84 26 116 48 122 92 C127 132 108 168 80 184 C52 168 33 132 38 92 C44 48 76 26 80 14 Z';
-const POD_CENTER_RIB = 'M80 22 C80 68 80 128 80 176';
-const POD_LEFT_RIB = 'M72 34 C56 64 50 116 68 166';
-const POD_RIGHT_RIB = 'M88 34 C104 64 110 116 92 166';
+const HAND_OVAL_PATH =
+  'M 36 22 C 88 4, 184 8, 202 44 C 216 74, 162 94, 98 90 C 34 86, 8 64, 20 38 C 28 20, 62 12, 104 14';
 
-function clamp01(v: number): number {
-  return Math.max(0, Math.min(1, v));
+function getStageNote(pct: number): { text: string; tilt: number } {
+  if (pct < 25) return { text: 'sorting the green pods...', tilt: -1.4 };
+  if (pct < 55) return { text: 'folding the cotton paper...', tilt: 1.1 };
+  if (pct < 82) return { text: 'tying the jute twine...', tilt: -0.9 };
+  if (pct < 96) return { text: 'stamping the valley seal...', tilt: 1.3 };
+  return { text: 'parcel ready.', tilt: -0.5 };
 }
 
 export const KodamaLoader: React.FC<KodamaLoaderProps> = ({
@@ -25,11 +26,13 @@ export const KodamaLoader: React.FC<KodamaLoaderProps> = ({
   onComplete,
 }) => {
   const [displayProgress, setDisplayProgress] = useState(0);
+  const [revealing, setRevealing] = useState(false);
+
   const progressRef = useRef(progress);
   const readyRef = useRef(ready);
   const onCompleteRef = useRef(onComplete);
   const currentRef = useRef(0);
-  const completedRef = useRef(false);
+  const triggeredRef = useRef(false);
 
   useEffect(() => {
     progressRef.current = progress;
@@ -43,21 +46,22 @@ export const KodamaLoader: React.FC<KodamaLoaderProps> = ({
     onCompleteRef.current = onComplete;
   }, [onComplete]);
 
-  // Lock page scroll while the loading curtain is active
+  // Lock page scroll only while the dark canvas covers the viewport
   useEffect(() => {
-    if (!visible) return;
+    if (!visible || revealing) return;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     return () => {
       document.body.style.overflow = prevOverflow;
     };
-  }, [visible]);
+  }, [visible, revealing]);
 
-  // Smoothly interpolate percentage toward real GLB download + GPU compile state
+  // Smoothly interpolate percentage toward real GLB download + GPU compile readiness
   useEffect(() => {
     if (!visible) return;
     let rafId = 0;
-    let doneTimer = 0;
+    let revealTimer = 0;
+    let completeTimer = 0;
 
     const tick = () => {
       const target = readyRef.current ? 100 : Math.min(99, progressRef.current);
@@ -66,11 +70,14 @@ export const KodamaLoader: React.FC<KodamaLoaderProps> = ({
       if (readyRef.current && next >= 99.4) {
         currentRef.current = 100;
         setDisplayProgress(100);
-        if (!completedRef.current) {
-          completedRef.current = true;
-          doneTimer = window.setTimeout(() => {
-            onCompleteRef.current();
-          }, 340);
+        if (!triggeredRef.current) {
+          triggeredRef.current = true;
+          revealTimer = window.setTimeout(() => {
+            setRevealing(true);
+            completeTimer = window.setTimeout(() => {
+              onCompleteRef.current();
+            }, 860);
+          }, 220);
         }
         return;
       }
@@ -83,347 +90,219 @@ export const KodamaLoader: React.FC<KodamaLoaderProps> = ({
     rafId = requestAnimationFrame(tick);
     return () => {
       cancelAnimationFrame(rafId);
-      if (doneTimer) window.clearTimeout(doneTimer);
+      if (revealTimer) window.clearTimeout(revealTimer);
+      if (completeTimer) window.clearTimeout(completeTimer);
     };
   }, [visible]);
 
+  if (!visible) return null;
+
   const pct = Math.round(displayProgress);
-  const paddedPct = String(pct).padStart(2, '0');
-  const norm = displayProgress / 100;
-
-  // Dynamic stroke draws driven strictly by real load progress
-  const outerDraw = clamp01(displayProgress / 75);
-  const ribDraw = clamp01((displayProgress - 25) / 65);
-  const seedsOpacity = clamp01((displayProgress - 65) / 35);
-
-  // Rising flat botanical tint fill clipped inside the pod contour (zero gradients)
-  const fillHeight = norm * 172;
-  const fillY = 185 - fillHeight;
-
-  const statusText =
-    displayProgress < 35
-      ? 'FETCHING KODAMA PARCEL · 15.2 MB'
-      : displayProgress < 82
-        ? 'UNPACKING 137 GREEN PODS'
-        : displayProgress < 96
-          ? 'CALIBRATING STUDIO LIGHT'
-          : 'PARCEL READY';
+  const norm = Math.max(0, Math.min(1, displayProgress / 100));
+  const clipRight = Math.max(0, 100 - displayProgress);
+  const note = getStageNote(displayProgress);
 
   return (
-    <AnimatePresence>
-      {visible && (
-        <motion.div
-          key="kodama-loader"
-          role="status"
-          aria-live="polite"
-          aria-label={`Loading Kodama Valley 3D parcel: ${pct} percent`}
-          initial={{ clipPath: 'inset(0 0 0% 0)' }}
-          exit={{ clipPath: 'inset(0 0 100% 0)' }}
-          transition={{ duration: 0.82, ease: [0.76, 0, 0.24, 1] }}
+    <div
+      role="status"
+      aria-live="polite"
+      aria-label={`Loading Kodama Valley 3D parcel: ${pct} percent`}
+      style={{
+        position: 'fixed',
+        inset: 0,
+        zIndex: 100,
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        pointerEvents: revealing ? 'none' : 'auto',
+        userSelect: 'none',
+        overflow: 'hidden',
+      }}
+    >
+      {/* Layer 1: Diagonal-Wiping Matte Ink Curtain with Subtle Paper Grain */}
+      <motion.div
+        aria-hidden="true"
+        initial={{ clipPath: 'polygon(0% 0%, 130% 0%, 100% 100%, 0% 100%)' }}
+        animate={
+          revealing
+            ? { clipPath: 'polygon(0% 0%, 0% 0%, -30% 100%, 0% 100%)' }
+            : { clipPath: 'polygon(0% 0%, 130% 0%, 100% 100%, 0% 100%)' }
+        }
+        transition={{ duration: 0.78, ease: [0.76, 0, 0.24, 1] }}
+        style={{
+          position: 'fixed',
+          inset: 0,
+          backgroundColor: '#161914',
+        }}
+      >
+        <svg
+          width="100%"
+          height="100%"
+          aria-hidden="true"
           style={{
-            position: 'fixed',
+            position: 'absolute',
             inset: 0,
-            zIndex: 100,
-            backgroundColor: 'var(--order)',
-            color: 'var(--white)',
-            display: 'flex',
-            flexDirection: 'column',
-            justifyContent: 'space-between',
-            padding: '1.25rem var(--grid-margin) 1.75rem',
-            userSelect: 'none',
+            opacity: 0.05,
+            pointerEvents: 'none',
           }}
         >
-          {/* Top Architectural Header Bar */}
+          <filter id="kv-loader-grain">
+            <feTurbulence
+              type="fractalNoise"
+              baseFrequency="0.82"
+              numOctaves="3"
+              stitchTiles="stitch"
+            />
+            <feColorMatrix type="saturate" values="0" />
+          </filter>
+          <rect width="100%" height="100%" filter="url(#kv-loader-grain)" />
+        </svg>
+      </motion.div>
+
+      {/* Layer 2: Hand-Brushed Marker Wordmark (Reveals Left-to-Right, Floats Over Wipe) */}
+      <motion.div
+        animate={revealing ? { opacity: 0, y: -16 } : { opacity: 1, y: 0 }}
+        transition={
+          revealing
+            ? { duration: 0.36, delay: 0.34, ease: [0.33, 1, 0.68, 1] }
+            : { duration: 0.2 }
+        }
+        style={{
+          position: 'relative',
+          zIndex: 2,
+          marginBottom: '2.75rem',
+          paddingInline: '1.25rem',
+          transform: 'rotate(-2.6deg)',
+          maxWidth: '100vw',
+        }}
+      >
+        <div
+          style={{
+            clipPath: `inset(-8% ${clipRight}% -8% 0%)`,
+          }}
+        >
           <div
-            className="cw-mono"
             style={{
-              display: 'flex',
-              flexWrap: 'wrap',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              gap: '0.75rem',
-              paddingBottom: '1rem',
-              borderBottom: '1px solid var(--rule-dark)',
-              opacity: 0.82,
+              fontFamily: "'Permanent Marker', var(--font-sans)",
+              fontSize: 'clamp(2.85rem, 10.6vw, 9.5rem)',
+              lineHeight: 0.94,
+              letterSpacing: '0.02em',
+              color: '#f2f0ea',
+              textTransform: 'uppercase',
+              whiteSpace: 'nowrap',
+              textAlign: 'center',
             }}
           >
-            <span>Kodama Valley · Kodagu</span>
-            <span>Elettaria cardamomum · 1,180m</span>
+            Kodama Valley
           </div>
+        </div>
+      </motion.div>
 
-          {/* Center Botanical Pod Specimen Frame */}
-          <div
+      {/* Layer 3: Hand-Sketched Oval Counter & Handwritten Masking-Tape Note */}
+      <motion.div
+        animate={revealing ? { opacity: 0, y: 8 } : { opacity: 1, y: 0 }}
+        transition={{ duration: 0.22, ease: [0.33, 1, 0.68, 1] }}
+        style={{
+          position: 'relative',
+          zIndex: 2,
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+        }}
+      >
+        {/* Hand-Drawn Imperfect Oval Wrapping Percentage */}
+        <div
+          style={{
+            position: 'relative',
+            width: '216px',
+            height: '98px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <svg
+            viewBox="0 0 216 98"
+            width="216"
+            height="98"
+            fill="none"
+            aria-hidden="true"
             style={{
-              position: 'relative',
-              flex: 1,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              paddingBlock: '2rem',
+              position: 'absolute',
+              inset: 0,
+              overflow: 'visible',
             }}
           >
-            <div
+            <path
+              d={HAND_OVAL_PATH}
+              stroke="#f2f0ea"
+              strokeOpacity="0.1"
+              strokeWidth="2"
+              strokeLinecap="round"
+            />
+            <path
+              d={HAND_OVAL_PATH}
+              stroke="#f2f0ea"
+              strokeWidth="2.4"
+              strokeLinecap="round"
+              pathLength={1}
+              strokeDasharray="1"
+              strokeDashoffset={1 - norm}
+            />
+          </svg>
+
+          <span
+            style={{
+              fontFamily: "'Caveat', cursive",
+              fontWeight: 600,
+              fontSize: 'clamp(2.2rem, 4.2vw, 3.1rem)',
+              color: '#f2f0ea',
+              letterSpacing: '0.02em',
+              lineHeight: 1,
+              fontVariantNumeric: 'tabular-nums',
+            }}
+          >
+            {pct}%
+          </span>
+        </div>
+
+        {/* Torn Paper Masking-Tape Strip Cycling Authentic Prep Notes */}
+        <div
+          style={{
+            marginTop: '1.15rem',
+            minHeight: '2rem',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <AnimatePresence mode="wait">
+            <motion.span
+              key={note.text}
+              initial={{ opacity: 0, y: 4, rotate: note.tilt - 1 }}
+              animate={{ opacity: 1, y: 0, rotate: note.tilt }}
+              exit={{ opacity: 0, y: -4, rotate: note.tilt + 1 }}
+              transition={{ duration: 0.24, ease: [0.33, 1, 0.68, 1] }}
               style={{
-                position: 'relative',
-                width: 'min(260px, 66vw)',
-                aspectRatio: '160 / 200',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
+                display: 'inline-block',
+                backgroundColor: '#e3ded3',
+                color: '#161914',
+                padding: '0.22rem 1.05rem 0.28rem',
+                clipPath: 'polygon(1.5% 4%, 99% 0%, 98% 96%, 0% 100%)',
+                fontFamily: "'Caveat', cursive",
+                fontWeight: 600,
+                fontSize: '1.18rem',
+                letterSpacing: '0.01em',
+                lineHeight: 1.15,
+                whiteSpace: 'nowrap',
               }}
             >
-              {/* Hairline Caliper Corner Ticks */}
-              <div
-                aria-hidden="true"
-                style={{
-                  position: 'absolute',
-                  top: 0,
-                  left: 0,
-                  width: '14px',
-                  height: '14px',
-                  borderTop: '1px solid var(--rule-dark-strong)',
-                  borderLeft: '1px solid var(--rule-dark-strong)',
-                }}
-              />
-              <div
-                aria-hidden="true"
-                style={{
-                  position: 'absolute',
-                  top: 0,
-                  right: 0,
-                  width: '14px',
-                  height: '14px',
-                  borderTop: '1px solid var(--rule-dark-strong)',
-                  borderRight: '1px solid var(--rule-dark-strong)',
-                }}
-              />
-              <div
-                aria-hidden="true"
-                style={{
-                  position: 'absolute',
-                  bottom: 0,
-                  left: 0,
-                  width: '14px',
-                  height: '14px',
-                  borderBottom: '1px solid var(--rule-dark-strong)',
-                  borderLeft: '1px solid var(--rule-dark-strong)',
-                }}
-              />
-              <div
-                aria-hidden="true"
-                style={{
-                  position: 'absolute',
-                  bottom: 0,
-                  right: 0,
-                  width: '14px',
-                  height: '14px',
-                  borderBottom: '1px solid var(--rule-dark-strong)',
-                  borderRight: '1px solid var(--rule-dark-strong)',
-                }}
-              />
-
-              {/* Coordinate Caliper Captions */}
-              <span
-                className="cw-mono"
-                aria-hidden="true"
-                style={{
-                  position: 'absolute',
-                  top: '-1.35rem',
-                  left: 0,
-                  opacity: 0.52,
-                }}
-              >
-                01 · Parcel
-              </span>
-              <span
-                className="cw-mono"
-                aria-hidden="true"
-                style={{
-                  position: 'absolute',
-                  bottom: '-1.35rem',
-                  right: 0,
-                  color: 'var(--accent-matcha)',
-                  opacity: 0.85,
-                }}
-              >
-                8.2mm+
-              </span>
-
-              {/* Architectural Cardamom Pod SVG */}
-              <svg
-                viewBox="0 0 160 200"
-                width="100%"
-                height="100%"
-                fill="none"
-                aria-hidden="true"
-              >
-                <defs>
-                  <clipPath id="kv-loader-pod-clip">
-                    <path d={POD_OUTER_PATH} />
-                  </clipPath>
-                </defs>
-
-                {/* Faint Guide Silhouette */}
-                <path
-                  d={POD_OUTER_PATH}
-                  stroke="#ffffff"
-                  strokeOpacity="0.1"
-                  strokeWidth="1"
-                />
-
-                {/* Rising Solid Matcha Tint Fill (clipped inside pod contour) */}
-                <rect
-                  x="20"
-                  y={fillY}
-                  width="120"
-                  height={fillHeight}
-                  fill="#b5c77a"
-                  fillOpacity="0.14"
-                  clipPath="url(#kv-loader-pod-clip)"
-                />
-
-                {/* Outer Three-Lobed Contour Drawing */}
-                <path
-                  d={POD_OUTER_PATH}
-                  stroke="#ffffff"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  pathLength={1}
-                  strokeDasharray="1"
-                  strokeDashoffset={1 - outerDraw}
-                />
-
-                {/* Longitudinal Husk Ribs & Central Seam */}
-                <path
-                  d={POD_CENTER_RIB}
-                  stroke="#b5c77a"
-                  strokeWidth="1"
-                  strokeLinecap="round"
-                  pathLength={1}
-                  strokeDasharray="1"
-                  strokeDashoffset={1 - ribDraw}
-                />
-                <path
-                  d={POD_LEFT_RIB}
-                  stroke="#b5c77a"
-                  strokeWidth="1"
-                  strokeOpacity="0.72"
-                  strokeLinecap="round"
-                  pathLength={1}
-                  strokeDasharray="1"
-                  strokeDashoffset={1 - ribDraw}
-                />
-                <path
-                  d={POD_RIGHT_RIB}
-                  stroke="#b5c77a"
-                  strokeWidth="1"
-                  strokeOpacity="0.72"
-                  strokeLinecap="round"
-                  pathLength={1}
-                  strokeDasharray="1"
-                  strokeDashoffset={1 - ribDraw}
-                />
-
-                {/* Three Faceted Inner Seed Marks */}
-                <g opacity={seedsOpacity} fill="#dcd6ca">
-                  <polygon points="80,72 86,80 80,88 74,80" />
-                  <polygon points="80,96 86,104 80,112 74,104" />
-                  <polygon points="80,120 85,127 80,134 75,127" />
-                </g>
-              </svg>
-            </div>
-          </div>
-
-          {/* Bottom Editorial Telemetry, Progress Rail & Metadata */}
-          <div>
-            <div
-              style={{
-                display: 'flex',
-                flexWrap: 'wrap',
-                justifyContent: 'space-between',
-                alignItems: 'flex-end',
-                gap: '1rem',
-                marginBottom: '1rem',
-              }}
-            >
-              <div
-                style={{
-                  fontFamily: 'var(--font-sans)',
-                  fontWeight: 900,
-                  fontSize: 'clamp(3rem, 7.5vw, 6rem)',
-                  lineHeight: 0.88,
-                  letterSpacing: '-0.04em',
-                  fontVariantNumeric: 'tabular-nums',
-                  color: 'var(--white)',
-                }}
-              >
-                {paddedPct}
-                <span
-                  style={{
-                    fontSize: '0.4em',
-                    fontWeight: 600,
-                    letterSpacing: '-0.01em',
-                    color: 'var(--accent-matcha)',
-                    marginLeft: '0.12em',
-                  }}
-                >
-                  %
-                </span>
-              </div>
-
-              <div
-                className="cw-mono"
-                style={{
-                  textAlign: 'right',
-                  color: displayProgress >= 96 ? 'var(--accent-matcha)' : 'var(--white)',
-                  opacity: displayProgress >= 96 ? 1 : 0.78,
-                }}
-              >
-                {statusText}
-              </div>
-            </div>
-
-            {/* Full-Width 1px Hairline Progress Rail */}
-            <div
-              style={{
-                position: 'relative',
-                width: '100%',
-                height: '1px',
-                backgroundColor: 'var(--rule-dark)',
-                overflow: 'hidden',
-              }}
-            >
-              <div
-                style={{
-                  position: 'absolute',
-                  inset: 0,
-                  backgroundColor: 'var(--accent-matcha)',
-                  transformOrigin: 'left center',
-                  transform: `scaleX(${norm})`,
-                }}
-              />
-            </div>
-
-            {/* Bottom Metadata Strip */}
-            <div
-              className="cw-mono"
-              style={{
-                display: 'flex',
-                flexWrap: 'wrap',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                gap: '0.75rem',
-                paddingTop: '1rem',
-                opacity: 0.68,
-              }}
-            >
-              <span>Hand-Folded Paper · Raw Jute Twine</span>
-              <span>2026 Kodagu Harvest</span>
-            </div>
-          </div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+              {note.text}
+            </motion.span>
+          </AnimatePresence>
+        </div>
+      </motion.div>
+    </div>
   );
 };
